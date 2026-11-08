@@ -8,7 +8,7 @@ if (!process.env.AI_MEMORY_MODULE || !process.env.AI_ERRORS_MODULE) {
 const memory = await import(pathToFileURL(process.env.AI_MEMORY_MODULE).href);
 const errors = await import(pathToFileURL(process.env.AI_ERRORS_MODULE).href);
 const { connectionMemoryKey, findOrphanMemoryKey, pruneOrphanMemories, isOrphanMemoryKey } = memory;
-const { isRetryableAiError, isStreamUnsupportedError, describeAiError } = errors;
+const { isRetryableAiError, isStreamUnsupportedError, describeAiError, clearRecoveredError } = errors;
 
 const mem = (extra = {}) => ({ messages: [{ role: 'user', content: 'hi' }], toolRuns: [], summary: '', ...extra });
 const httpError = (status, data = {}) => ({ message: 'x', response: { status, data } });
@@ -90,4 +90,14 @@ test('storage keeps UI-only reasoning (capped) and usage totals', () => {
   assert.deepEqual(stored.usageTotals, { promptTokens: 3, completionTokens: 2, totalTokens: 5, requests: 1 });
   assert.ok(stored.messages[0].reasoning.length < 200000);
   assert.deepEqual(stored.messages[0].usage, { promptTokens: 3, completionTokens: 2, totalTokens: 5 });
+});
+
+test('clearRecoveredError drops a stale error after a successful AI call, keeps truncation', () => {
+  const runtime = { errorMessage: 'AI 智能摘要失败：timeout', continuationAvailable: false };
+  assert.equal(clearRecoveredError(runtime), true);
+  assert.equal(runtime.errorMessage, '');
+  const truncated = { errorMessage: '输出被截断', continuationAvailable: true };
+  assert.equal(clearRecoveredError(truncated), false);
+  assert.equal(truncated.errorMessage, '输出被截断');
+  assert.equal(clearRecoveredError({ errorMessage: '', continuationAvailable: false }), false);
 });

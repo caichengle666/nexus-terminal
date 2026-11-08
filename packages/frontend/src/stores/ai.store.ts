@@ -91,7 +91,7 @@ import type {
 import type { SessionState } from './session/types';
 import { decodeRawContent } from './session/utils';
 import { useUiNotificationsStore } from './uiNotifications.store';
-import { describeAiError, isRetryableAiError, isStreamUnsupportedError } from './ai/ai.errors';
+import { clearRecoveredError, describeAiError, isRetryableAiError, isStreamUnsupportedError } from './ai/ai.errors';
 import { createStep, findToolCallOwner, finishStep, retryTruncateIndex, upsertStep } from './ai/ai.steps';
 import i18n from '../i18n';
 import type { ComposerTranslation } from 'vue-i18n';
@@ -1955,6 +1955,7 @@ export const useAiStore = defineStore('ai', () => {
           });
           memory.compression.at = Date.now();
         }
+        clearRecoveredError(runtime);
         return true;
       }
       return false;
@@ -2257,6 +2258,7 @@ export const useAiStore = defineStore('ai', () => {
       for (let attempt = 0; attempt <= 2; attempt += 1) {
         try {
           response = await requestChatCompletion(context, buildBudgetedChatPayload(context, continuationMessages), controller?.signal);
+          clearRecoveredError(context.runtime);
           break;
         } catch (error: any) {
           if (error?.partial) {

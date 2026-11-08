@@ -69,3 +69,14 @@ export const describeAiError = (error: any, fallback?: string): string => {
   if (status === 402) return withProvider('uxAi.errors.quota');
   return provider || String(error?.message || '').trim() || fallback || t('uxAi.errors.generic');
 };
+
+/**
+ * A successful AI round trip means the provider works again: drop a stale error
+ * banner (timeout, failed summary...) so it only reappears on the next failure.
+ * Truncated output keeps its banner because it carries the 继续生成 action.
+ */
+export const clearRecoveredError = (runtime: { errorMessage: string; continuationAvailable?: boolean }) => {
+  if (runtime.continuationAvailable || !runtime.errorMessage) return false;
+  runtime.errorMessage = '';
+  return true;
+};
