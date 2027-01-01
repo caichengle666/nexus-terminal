@@ -1453,9 +1453,11 @@ app.on('activate', function () {
   // 通常在应用程序中重新创建一个窗口。
   // 关闭窗口只是隐藏到菜单栏（mainWindow 仍在），所以点 Dock 图标时要把它重新显示出来，
   // 否则 Dock 点了没反应，只能从菜单栏图标找回窗口。
+  // mainWindow 启动期间是 undefined（createWindow 还在等后端/启动页），此时 activate 也会触发，
+  // 不能再建一个窗口（会重复启动后端，卡在启动页）。只有窗口真正销毁后（置为 null）才重建。
   if (mainWindow && !mainWindow.isDestroyed()) {
     showMainWindow();
-  } else if (app.isReady()) {
+  } else if (mainWindow === null && app.isReady()) {
     createWindow();
   }
 });
