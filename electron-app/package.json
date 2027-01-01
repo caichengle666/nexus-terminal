@@ -1,7 +1,7 @@
 {
   "name": "nexus-electron-app",
-  "version": "0.9.30",
-  "releaseVersion": "0.9.30",
+  "version": "0.9.31",
+  "releaseVersion": "0.9.31",
   "description": "Electron application for Nexus Terminal",
   "main": "main.js",
   "author": {
@@ -38,7 +38,7 @@
   "build": {
     "appId": "com.caichengle666.nexus-terminal",
     "productName": "Nexus Terminal",
-    "buildVersion": "0.9.30.0",
+    "buildVersion": "0.9.31.0",
     "electronLanguages": [
       "en-US",
       "zh-CN",
@@ -140,7 +140,7 @@
         "nsis"
       ],
       "icon": "build/icon.ico",
-      "artifactName": "${productName}-0.9.30-${name}.${ext}"
+      "artifactName": "${productName}-0.9.31-${name}.${ext}"
     },
     "mac": {
       "target": [
@@ -148,12 +148,12 @@
       ],
       "icon": "build/icon-mac.png",
       "category": "public.app-category.developer-tools",
-      "bundleShortVersion": "0.9.30",
-      "bundleVersion": "0.9.30.0",
-      "artifactName": "${productName}-0.9.30-macOS-${arch}.${ext}"
+      "bundleShortVersion": "0.9.31",
+      "bundleVersion": "0.9.31.0",
+      "artifactName": "${productName}-0.9.31-macOS-${arch}.${ext}"
     },
     "nsis": {
-      "artifactName": "${productName} Setup 0.9.30.${ext}",
+      "artifactName": "${productName} Setup 0.9.31.${ext}",
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
