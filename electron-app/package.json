@@ -89,6 +89,14 @@
         "to": "icon.png"
       },
       {
+        "from": "build/trayTemplate.png",
+        "to": "trayTemplate.png"
+      },
+      {
+        "from": "build/trayTemplate@2x.png",
+        "to": "trayTemplate@2x.png"
+      },
+      {
         "from": "../packages/backend",
         "to": "packages/backend",
         "filter": [
@@ -138,7 +146,7 @@
       "target": [
         "dmg"
       ],
-      "icon": "build/icon.png",
+      "icon": "build/icon-mac.png",
       "category": "public.app-category.developer-tools",
       "bundleShortVersion": "0.9.30",
       "bundleVersion": "0.9.30.0",

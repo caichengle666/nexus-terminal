@@ -433,6 +433,8 @@ const installApplicationMenu = () => {
         { role: 'zoom' },
         { role: 'togglefullscreen' },
         { type: 'separator' },
+        // 无边框窗口没有红绿灯按钮，Cmd+W 走 close 事件，和点关闭一样隐藏到菜单栏。
+        { role: 'close' },
         { role: 'front' },
       ],
     },
@@ -630,18 +632,38 @@ function setFloatingNotificationBellEnabled(enabled) {
   return floatingNotificationBellEnabled;
 }
 
-function createTray() {
-  if (tray) return;
-
-  const trayIconName = process.platform === 'darwin' ? 'icon.png' : 'icon.ico';
-  const iconPath = app.isPackaged
-    ? path.join(process.resourcesPath, trayIconName)
-    : path.join(__dirname, 'build', trayIconName);
+// macOS 菜单栏不会缩放托盘图标：直接用 512x512 的 icon.png 会按原尺寸绘制，
+// 被菜单栏（约 22pt 高）裁切成只露出一角的“半成品 logo”。
+// 因此 macOS 使用专门的 18pt 单色模板图（trayTemplate.png + @2x），
+// 系统会按深色/浅色菜单栏自动着色；Windows/Linux 保持原来的 icon.ico。
+function loadTrayImage() {
+  const resourceDir = app.isPackaged ? process.resourcesPath : path.join(__dirname, 'build');
+  if (process.platform === 'darwin') {
+    const templatePath = path.join(resourceDir, 'trayTemplate.png');
+    const templateImage = fs.existsSync(templatePath) ? nativeImage.createFromPath(templatePath) : nativeImage.createEmpty();
+    if (!templateImage.isEmpty()) {
+      templateImage.setTemplateImage(true);
+      return templateImage;
+    }
+    // 兜底：模板图缺失时把彩色图标缩到菜单栏尺寸，至少不会被裁切。
+    const iconPath = path.join(resourceDir, 'icon.png');
+    const iconImage = fs.existsSync(iconPath) ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty();
+    if (!iconImage.isEmpty()) return iconImage.resize({ width: 18, height: 18, quality: 'best' });
+    console.warn(`[Main Process] Tray icon not found or invalid: ${templatePath}`);
+    return nativeImage.createEmpty();
+  }
+  const iconPath = path.join(resourceDir, 'icon.ico');
   const trayImage = fs.existsSync(iconPath) ? nativeImage.createFromPath(iconPath) : nativeImage.createEmpty();
   if (trayImage.isEmpty()) {
     console.warn(`[Main Process] Tray icon not found or invalid: ${iconPath}`);
   }
-  tray = new Tray(trayImage);
+  return trayImage;
+}
+
+function createTray() {
+  if (tray) return;
+
+  tray = new Tray(loadTrayImage());
   tray.setToolTip('Nexus Terminal');
   tray.setContextMenu(trayMenu = Menu.buildFromTemplate([
     {
@@ -1429,7 +1451,11 @@ app.on('before-quit', () => {
 app.on('activate', function () {
   // 在macOS上，当单击dock图标并且没有其他窗口打开时，
   // 通常在应用程序中重新创建一个窗口。
-  if (mainWindow === null) {
+  // 关闭窗口只是隐藏到菜单栏（mainWindow 仍在），所以点 Dock 图标时要把它重新显示出来，
+  // 否则 Dock 点了没反应，只能从菜单栏图标找回窗口。
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    showMainWindow();
+  } else if (app.isReady()) {
     createWindow();
   }
 });
